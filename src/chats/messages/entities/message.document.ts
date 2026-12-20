@@ -11,5 +11,8 @@ export class MessageDocument extends AbstractEntity {
   createdAt: Date;
 
   @Prop()
+  editedAt?: Date;
+
+  @Prop()
   userId: Types.ObjectId;
 }

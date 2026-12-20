@@ -4,10 +4,12 @@ import { Message } from './entities/message.entity';
 import { UseGuards } from '@nestjs/common';
 import { GqlAuthGuard } from '../../auth/guards/gql-auth.guard';
 import { CreateMessageInput } from './dto/create-message.input';
+import { UpdateMessageInput } from './dto/update-message.input';
 import { CurrentUser } from '../../auth/current-user.decorator';
 import { TokenPayload } from '../../auth/token-payload.interface';
 import { GetMessagesArgs } from './dto/get-messages.args';
 import { MessageCreatedArgs } from './dto/message-created.args';
+import { MessageUpdatedArgs } from './dto/message-updated.args';
 
 @Resolver(() => Message)
 export class MessagesResolver {
@@ -20,6 +22,15 @@ export class MessagesResolver {
     @CurrentUser() user: TokenPayload,
   ): Promise<Message> {
     return this.messagesService.createMessage(createMessageInput, user._id);
+  }
+
+  @Mutation(() => Message)
+  @UseGuards(GqlAuthGuard)
+  async updateMessage(
+    @Args('updateMessageInput') updateMessageInput: UpdateMessageInput,
+    @CurrentUser() user: TokenPayload,
+  ): Promise<Message> {
+    return this.messagesService.updateMessage(updateMessageInput, user._id);
   }
 
   @Query(() => [Message], { name: 'messages' })
@@ -42,5 +53,15 @@ export class MessagesResolver {
   })
   messageCreated(@Args() _messageCreatedArgs: MessageCreatedArgs) {
     return this.messagesService.messageCreated();
+  }
+
+  @Subscription(() => Message, {
+    filter: (payload, variables: MessageUpdatedArgs) => {
+      const message: Message = payload.messageUpdated;
+      return variables.chatIds.includes(message.chatId);
+    },
+  })
+  messageUpdated(@Args() _messageUpdatedArgs: MessageUpdatedArgs) {
+    return this.messagesService.messageUpdated();
   }
 }
