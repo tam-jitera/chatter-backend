@@ -10,6 +10,9 @@ export class Message extends AbstractEntity {
   @Field()
   createdAt: Date;
 
+  @Field(() => Date, { nullable: true })
+  editedAt?: Date;
+
   @Field(() => User)
   user: User;
 
